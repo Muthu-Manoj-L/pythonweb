@@ -1,0 +1,92 @@
+# 📱 QUICK START - MOBILE ACCESS
+
+## YOUR IP: 172.16.1.147
+
+---
+
+## ⚡ 3-SECOND SUMMARY
+
+1. **Phone:** Same WiFi? ✅
+2. **Phone Browser:** Go to `172.16.1.147:8000`
+3. **Login:** Create account or login
+4. **Click:** "📱 Live Sensors" button
+5. **Move:** Hand near phone
+6. **Watch:** Data appear in real-time!
+
+---
+
+## 📱 FOR YOUR PHONE
+
+### URL to Type:
+```
+172.16.1.147:8000
+```
+
+### OR Copy This:
+```
+http://172.16.1.147:8000/
+```
+
+---
+
+## 📌 Remember:
+
+✅ **Same WiFi Network Required**
+- Phone: Check WiFi name
+- Computer: Check WiFi name
+- Must match!
+
+✅ **Server Running?**
+- PowerShell window still open?
+- See "Starting development server" message?
+- If not, restart it!
+
+✅ **Typing URL Correctly?**
+- No `http://` prefix needed (just 172.16.1.147:8000)
+- Make sure `:8000` is there
+- No spaces
+
+---
+
+## 🎯 Features Once Logged In:
+
+📱 **Live Sensors Page**
+- Start Proximity Sensor
+- Start Light Sensor  
+- Real-time chart
+- Save measurements
+
+🎨 **Dashboard**
+- View stats
+- See devices
+- Recent activity
+
+⚙️ **Settings**
+- Edit profile
+- Toggle dark/light theme
+
+---
+
+## 🆘 If It Doesn't Work:
+
+1. **Can't connect?**
+   - Refresh page (pull down on phone)
+   - Check same WiFi
+   - Check IP is correct: 172.16.1.147
+
+2. **Login fails?**
+   - Click "Sign Up" first to create account
+   - Username and password case-sensitive
+
+3. **Sensors not working?**
+   - Refresh page
+   - Check browser lets you grant permissions
+   - Some phones may lack hardware sensors (fallback works)
+
+---
+
+## ✨ Done!
+
+Enjoy your DeepSpectrum Analytics mobile app! �
+
+**Next:** Try installing as PWA for home screen app!

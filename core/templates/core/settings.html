@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+{% block title %}Settings - DeepSpectrum Analytics{% endblock %}
+{% block content %}
+  <h2>Settings</h2>
+  
+  <div class="gradient-card">
+    <h3>Profile Information</h3>
+    <form method="post" style="background: transparent; padding: 0; box-shadow: none; margin: 1rem 0;">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+  
+  <div class="gradient-card">
+    <h3>Appearance</h3>
+    <div style="margin-top: 1rem;">
+      <label style="display: flex; align-items: center; gap: 1rem; cursor: pointer;">
+        <input type="checkbox" id="theme-checkbox" onchange="toggleTheme()">
+        <span>Enable Light Theme</span>
+      </label>
+    </div>
+  </div>
+  
+  <div class="gradient-card">
+    <h3>Biometric Authentication</h3>
+    <p style="opacity: 0.7; margin-bottom: 1rem;">Biometric authentication is {% if profile.biometric_enabled %}enabled{% else %}disabled{% endif %}</p>
+    <form method="post" action="{% url 'settings_toggle_biometric' %}" style="background: transparent; padding: 0; box-shadow: none; margin: 0;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary">
+        {% if profile.biometric_enabled %}Disable{% else %}Enable{% endif %} Biometric Auth
+      </button>
+    </form>
+  </div>
+  
+  <script>
+    // Sync checkbox with theme
+    const themeCheckbox = document.getElementById('theme-checkbox');
+    themeCheckbox.checked = document.body.classList.contains('light-theme');
+  </script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+{% block title %}Login - DeepSpectrum Analytics{% endblock %}
+{% block content %}
+  <div style="max-width: 500px; margin: 4rem auto;">
+    <div class="gradient-card" style="text-align: center; margin-bottom: 2rem;">
+      <h2 style="margin-bottom: 0.5rem;">Welcome Back</h2>
+      <p style="opacity: 0.7;">Sign in to access your dashboard</p>
+    </div>
+    
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Sign In</button>
+    </form>
+    
+    <p style="text-align: center; margin-top: 1.5rem;">
+      Don't have an account? <a href="{% url 'register' %}" style="color: var(--accent-light);">Create one</a>
+    </p>
+  </div>
+{% endblock %}

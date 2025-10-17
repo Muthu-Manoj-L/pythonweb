@@ -1,0 +1,35 @@
+{
+  "name": "DeepSpectrum Analytics",
+  "short_name": "DeepSpectrum",
+  "description": "AI-Enabled Multispectral Tricorder for material analysis",
+  "start_url": "/dashboard/",
+  "display": "standalone",
+  "background_color": "#0f0f23",
+  "theme_color": "#667eea",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/static/core/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/core/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["productivity", "science"],
+  "shortcuts": [
+    {
+      "name": "New Measurement",
+      "url": "/measurement/new/",
+      "description": "Start a new measurement"
+    },
+    {
+      "name": "Devices",
+      "url": "/devices/",
+      "description": "View connected devices"
+    }
+  ]
+}

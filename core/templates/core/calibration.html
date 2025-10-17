@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+{% block title %}Calibration - DeepSpectrum Analytics{% endblock %}
+{% block content %}
+  <h2>Device Calibration</h2>
+  
+  <div class="gradient-card">
+    <h3>Select Device to Calibrate</h3>
+    <form method="post">
+      {% csrf_token %}
+      <p>
+        <label for="device">Device</label>
+        <select name="device" id="device" required>
+          <option value="">Select a device...</option>
+          {% for device in devices %}
+            <option value="{{ device.id }}">{{ device.name }} ({{ device.identifier }})</option>
+          {% endfor %}
+        </select>
+      </p>
+      
+      <div class="alert alert-success" style="margin: 1rem 0;">
+        <strong>Calibration Instructions:</strong>
+        <ol style="margin-top: 0.5rem; margin-left: 1.5rem;">
+          <li>Ensure the device is powered on and connected</li>
+          <li>Place the calibration target in position</li>
+          <li>Avoid ambient light interference</li>
+          <li>Click "Start Calibration" and wait for completion</li>
+        </ol>
+      </div>
+      
+      <button type="submit" class="btn btn-primary">Start Calibration</button>
+    </form>
+  </div>
+  
+  {% if calibrations %}
+  <div class="gradient-card">
+    <h3>Recent Calibrations</h3>
+    <ul style="margin-top: 1rem;">
+      {% for cal in calibrations %}
+        <li>
+          <strong>{{ cal.device.name }}</strong> - {{ cal.created_at|timesince }} ago
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+{% endblock %}

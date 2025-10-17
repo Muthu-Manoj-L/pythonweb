@@ -1,0 +1,87 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard - DeepSpectrum Analytics{% endblock %}
+{% block content %}
+  <h2>Dashboard</h2>
+  
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">{{ device_count }}</div>
+      <div class="stat-label">Total Devices</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ measurement_count }}</div>
+      <div class="stat-label">Measurements</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ online_devices }}</div>
+      <div class="stat-label">Online Devices</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ recent_measurements }}</div>
+      <div class="stat-label">Today's Measurements</div>
+    </div>
+  </div>
+  
+  <!-- Quick Actions -->
+  <div class="gradient-card">
+    <h3>Quick Actions</h3>
+    <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+      <a href="{% url 'devices' %}" class="btn btn-primary">View Devices</a>
+      <a href="{% url 'measurement_new' %}" class="btn btn-success">New Measurement</a>
+      <a href="{% url 'sensor_measurement' %}" class="btn btn-primary" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        📱 Live Sensors
+      </a>
+      <a href="{% url 'calibration' %}" class="btn btn-secondary">Calibrate Device</a>
+    </div>
+  </div>
+  
+  <!-- Recent Activity -->
+  <div class="gradient-card">
+    <h3>Recent Measurements</h3>
+    {% if recent_activity %}
+      <ul style="margin-top: 1rem;">
+        {% for measurement in recent_activity %}
+          <li>
+            <a href="{% url 'measurement_detail' measurement.id %}">
+              Measurement #{{ measurement.id }} - {{ measurement.device.name }} 
+              <span style="opacity: 0.7; font-size: 0.9rem;">{{ measurement.timestamp|timesince }} ago</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="opacity: 0.7; margin-top: 1rem;">No recent measurements</p>
+    {% endif %}
+  </div>
+  
+  <!-- Connected Devices -->
+  <div class="gradient-card">
+    <h3>Connected Devices</h3>
+    {% if devices %}
+      <div class="device-grid" style="margin-top: 1rem;">
+        {% for device in devices %}
+          <div class="device-card">
+            <span class="device-status {% if device.last_seen %}online{% else %}offline{% endif %}">
+              {% if device.last_seen %}Online{% else %}Offline{% endif %}
+            </span>
+            <h4>{{ device.name }}</h4>
+            <p style="opacity: 0.7; font-size: 0.9rem;">{{ device.identifier }}</p>
+            {% if device.battery %}
+              <div class="battery-indicator">
+                <span>🔋</span>
+                <div class="battery-bar">
+                  <div class="battery-fill" data-battery="{{ device.battery }}"></div>
+                </div>
+                <span>{{ device.battery }}%</span>
+              </div>
+            {% endif %}
+            <a href="{% url 'device_detail' device.id %}" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">View Details</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="opacity: 0.7; margin-top: 1rem;">No devices connected. <a href="{% url 'devices' %}">Add a device</a></p>
+    {% endif %}
+  </div>
+{% endblock %}

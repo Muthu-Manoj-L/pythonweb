@@ -1,0 +1,47 @@
+{% extends 'core/base.html' %}
+{% block title %}New Measurement - DeepSpectrum Analytics{% endblock %}
+{% block content %}
+  <h2>New Measurement</h2>
+  
+  <div class="gradient-card">
+    <h3>Select Device</h3>
+    <form method="post">
+      {% csrf_token %}
+      <p>
+        <label for="device">Device</label>
+        <select name="device" id="device" required>
+          <option value="">Select a device...</option>
+          {% for device in devices %}
+            <option value="{{ device.id }}">{{ device.name }} ({{ device.identifier }})</option>
+          {% endfor %}
+        </select>
+      </p>
+      
+      <h3 style="margin-top: 2rem;">Select Parameters</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; background: rgba(102, 126, 234, 0.1); border-radius: var(--border-radius);">
+          <input type="checkbox" name="parameters" value="color_analysis">
+          <span>Color Analysis</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; background: rgba(102, 126, 234, 0.1); border-radius: var(--border-radius);">
+          <input type="checkbox" name="parameters" value="state_analysis">
+          <span>State Analysis</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; background: rgba(102, 126, 234, 0.1); border-radius: var(--border-radius);">
+          <input type="checkbox" name="parameters" value="quality_assessment">
+          <span>Quality Assessment</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; background: rgba(102, 126, 234, 0.1); border-radius: var(--border-radius);">
+          <input type="checkbox" name="parameters" value="contamination">
+          <span>Contamination Detection</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; background: rgba(102, 126, 234, 0.1); border-radius: var(--border-radius);">
+          <input type="checkbox" name="parameters" value="material_composition">
+          <span>Material Composition</span>
+        </label>
+      </div>
+      
+      <button type="submit" class="btn btn-success" style="margin-top: 2rem;">Start Measurement</button>
+    </form>
+  </div>
+{% endblock %}

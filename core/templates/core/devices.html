@@ -1,0 +1,50 @@
+{% extends 'core/base.html' %}
+{% block title %}Devices - DeepSpectrum Analytics{% endblock %}
+{% block content %}
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>My Devices</h2>
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">← Back to Dashboard</a>
+  </div>
+  
+  {% if devices %}
+    <div class="device-grid">
+      {% for d in devices %}
+        <div class="device-card">
+          <span class="device-status {% if d.last_seen %}online{% else %}offline{% endif %}">
+            {% if d.last_seen %}● Online{% else %}○ Offline{% endif %}
+          </span>
+          <h3>{{ d.name }}</h3>
+          <p style="opacity: 0.7; font-size: 0.9rem; margin: 0.5rem 0;">{{ d.identifier }}</p>
+          
+          {% if d.battery %}
+            <div class="battery-indicator" style="margin-top: 1rem;">
+              <span>🔋</span>
+              <div class="battery-bar">
+                <div class="battery-fill" data-battery="{{ d.battery }}"></div>
+              </div>
+              <span style="font-size: 0.9rem;">{{ d.battery }}%</span>
+            </div>
+          {% endif %}
+          
+          {% if d.signal_strength %}
+            <div style="margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem; opacity: 0.8;">
+              <span>📶</span>
+              <span style="font-size: 0.9rem;">Signal: {{ d.signal_strength }}%</span>
+            </div>
+          {% endif %}
+          
+          <div style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
+            <a href="{% url 'device_detail' d.id %}" class="btn btn-primary" style="flex: 1; text-align: center;">Details</a>
+            <a href="{% url 'measurement_new' %}" class="btn btn-success" style="flex: 1; text-align: center;">Measure</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="gradient-card" style="text-align: center; padding: 3rem;">
+      <h3>No devices found</h3>
+      <p style="opacity: 0.7; margin: 1rem 0;">Connect your ESP32 spectrometer to get started</p>
+      <button class="btn btn-primary" style="margin-top: 1rem;">Discover Devices</button>
+    </div>
+  {% endif %}
+{% endblock %}

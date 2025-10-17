@@ -1,0 +1,98 @@
+{% load static %}
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#667eea">
+    <title>{% block title %}DeepSpectrum Analytics{% endblock %}</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{% static 'core/manifest.json' %}">
+    
+    <!-- Icons -->
+    <link rel="apple-touch-icon" href="{% static 'core/icons/icon-192.png' %}">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+  </head>
+  <body>
+    <header>
+      <h1>DeepSpectrum Analytics</h1>
+      <div class="user-info">
+        {% if user.is_authenticated %}
+          <span>Welcome, {{ user.username }}</span>
+          <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌓</button>
+          <a href="{% url 'settings' %}">Settings</a>
+          <a href="{% url 'logout' %}">Logout</a>
+        {% endif %}
+      </div>
+    </header>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Sensor Support -->
+    <script src="{% static 'core/js/sensors.js' %}"></script>
+    
+    <script>
+      // Theme toggle
+      function toggleTheme() {
+        document.body.classList.toggle('light-theme');
+        const theme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+        localStorage.setItem('theme', theme);
+      }
+      
+      // Load saved theme
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+      }
+      
+      // Set battery widths from data attributes
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.battery-fill[data-battery]').forEach(el => {
+          el.style.width = el.getAttribute('data-battery') + '%';
+        });
+      });
+      
+      // Register Service Worker for PWA
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/static/core/sw.js')
+            .then(reg => console.log('Service Worker registered'))
+            .catch(err => console.log('Service Worker registration failed:', err));
+        });
+      }
+      
+      // PWA Install Prompt
+      let deferredPrompt;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        // Show install button
+        const installBtn = document.getElementById('install-btn');
+        if (installBtn) {
+          installBtn.style.display = 'block';
+        }
+      });
+      
+      function installPWA() {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then((choiceResult) => {
+            if (choiceResult.outcome === 'accepted') {
+              console.log('PWA installed');
+            }
+            deferredPrompt = null;
+          });
+        }
+      }
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

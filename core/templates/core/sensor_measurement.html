@@ -1,0 +1,231 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Sensor Measurement - DeepSpectrum Analytics{% endblock %}
+{% block content %}
+  <h2>Live Sensor Measurement</h2>
+  
+  <div class="gradient-card">
+    <h3>Proximity Sensor Status</h3>
+    <div id="sensor-status" style="padding: 2rem; text-align: center; background: rgba(102, 126, 234, 0.1); border-radius: var(--border-radius); margin: 1rem 0;">
+      <p id="proximity-status" style="font-size: 1.2rem; font-weight: 600;">Initializing...</p>
+      <p id="proximity-distance" style="opacity: 0.7; margin-top: 0.5rem;">Distance: --</p>
+    </div>
+    
+    <button id="start-sensor" class="btn btn-success" style="width: 100%; margin-top: 1rem;">
+      Start Proximity Sensor
+    </button>
+    <button id="stop-sensor" class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem; display: none;">
+      Stop Sensor
+    </button>
+  </div>
+  
+  <div class="gradient-card">
+    <h3>Ambient Light Sensor</h3>
+    <div style="padding: 2rem; text-align: center; background: rgba(102, 126, 234, 0.1); border-radius: var(--border-radius); margin: 1rem 0;">
+      <p id="light-level" style="font-size: 2rem; font-weight: 600;">-- lux</p>
+      <p style="opacity: 0.7;">Illuminance Level</p>
+    </div>
+    
+    <button id="start-light" class="btn btn-success" style="width: 100%; margin-top: 1rem;">
+      Start Light Sensor
+    </button>
+  </div>
+  
+  <div class="gradient-card">
+    <h3>Spectral Data Capture</h3>
+    <canvas id="liveChart" style="max-height: 300px;"></canvas>
+    <div style="margin-top: 1rem; text-align: center;">
+      <button id="capture-data" class="btn btn-primary" style="margin: 0.5rem;">
+        📸 Capture Spectrum
+      </button>
+      <button id="save-measurement" class="btn btn-success" style="margin: 0.5rem;">
+        💾 Save Measurement
+      </button>
+    </div>
+  </div>
+  
+  <!-- Install PWA Button -->
+  <button id="install-btn" class="btn btn-primary" onclick="installPWA()" style="width: 100%; margin-top: 2rem; display: none;">
+    📱 Install as App
+  </button>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  let proximitySensor = null;
+  let lightSensor = null;
+  let spectralData = [];
+  let chart = null;
+  
+  // Initialize Chart
+  const ctx = document.getElementById('liveChart');
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Intensity',
+        data: [],
+        borderColor: 'rgb(102, 126, 234)',
+        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 200 },
+      scales: {
+        x: { title: { display: true, text: 'Time (ms)' } },
+        y: { title: { display: true, text: 'Value' } }
+      }
+    }
+  });
+  
+  // Proximity Sensor
+  document.getElementById('start-sensor').addEventListener('click', async () => {
+    const statusEl = document.getElementById('proximity-status');
+    const distanceEl = document.getElementById('proximity-distance');
+    
+    try {
+      proximitySensor = new ProximitySensor();
+      const initialized = await proximitySensor.init();
+      
+      if (initialized) {
+        proximitySensor.onChange((data) => {
+          statusEl.textContent = data.near ? '🔴 Object Near' : '🟢 Clear';
+          statusEl.style.color = data.near ? '#f5576c' : '#4facfe';
+          distanceEl.textContent = `Distance: ${data.distance} / ${data.max}`;
+          
+          // Add to spectral data
+          spectralData.push({
+            time: Date.now(),
+            value: data.distance,
+            type: 'proximity'
+          });
+          
+          updateChart();
+        });
+        
+        await proximitySensor.start();
+        document.getElementById('start-sensor').style.display = 'none';
+        document.getElementById('stop-sensor').style.display = 'block';
+        statusEl.textContent = '✅ Sensor Active';
+      } else {
+        // Use fallback
+        statusEl.textContent = '⚠️ Using Fallback Mode';
+        proximitySensor.useFallback();
+      }
+    } catch (error) {
+      statusEl.textContent = '❌ Sensor Not Available';
+      console.error(error);
+      
+      // Try fallback
+      if (typeof DeviceOrientationEvent !== 'undefined') {
+        statusEl.textContent = '⚠️ Using Device Orientation';
+        window.addEventListener('deviceorientation', (event) => {
+          const value = Math.abs(event.beta || 0);
+          spectralData.push({
+            time: Date.now(),
+            value: value,
+            type: 'orientation'
+          });
+          updateChart();
+        });
+      }
+    }
+  });
+  
+  document.getElementById('stop-sensor').addEventListener('click', () => {
+    if (proximitySensor) {
+      proximitySensor.stop();
+    }
+    document.getElementById('start-sensor').style.display = 'block';
+    document.getElementById('stop-sensor').style.display = 'none';
+    document.getElementById('proximity-status').textContent = 'Stopped';
+  });
+  
+  // Ambient Light Sensor
+  document.getElementById('start-light').addEventListener('click', async () => {
+    try {
+      lightSensor = new AmbientLightSensor();
+      const initialized = await lightSensor.init();
+      
+      if (initialized) {
+        lightSensor.start((data) => {
+          document.getElementById('light-level').textContent = `${data.illuminance.toFixed(2)} lux`;
+          
+          spectralData.push({
+            time: Date.now(),
+            value: data.illuminance,
+            type: 'light'
+          });
+          
+          updateChart();
+        });
+      } else {
+        document.getElementById('light-level').textContent = 'Not Available';
+      }
+    } catch (error) {
+      document.getElementById('light-level').textContent = 'Error';
+      console.error(error);
+    }
+  });
+  
+  // Update Chart
+  function updateChart() {
+    if (spectralData.length > 50) {
+      spectralData.shift(); // Keep last 50 points
+    }
+    
+    chart.data.labels = spectralData.map((d, i) => i);
+    chart.data.datasets[0].data = spectralData.map(d => d.value);
+    chart.update('none');
+  }
+  
+  // Capture Data
+  document.getElementById('capture-data').addEventListener('click', () => {
+    console.log('Captured data:', spectralData);
+    alert(`Captured ${spectralData.length} data points`);
+  });
+  
+  // Save Measurement
+  document.getElementById('save-measurement').addEventListener('click', async () => {
+    if (spectralData.length === 0) {
+      alert('No data to save. Start sensors first.');
+      return;
+    }
+    
+    const deviceId = 1; // TODO: Get from device selection
+    const parameters = ['proximity', 'light'];
+    
+    try {
+      const response = await fetch('/api/measurements/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+        },
+        body: JSON.stringify({
+          device: deviceId,
+          parameters: { selected: parameters, data: spectralData }
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        alert('Measurement saved!');
+        window.location.href = `/measurement/${data.id}/`;
+      } else {
+        alert('Failed to save. Please login first.');
+        window.location.href = '/login/';
+      }
+    } catch (error) {
+      console.error('Save error:', error);
+      alert('Error saving measurement');
+    }
+  });
+</script>
+{% endblock %}
